@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * VULTRIX Design System — Unslopped Tactical Workbench Tokens
+ * Semantic CSS variables mapped into Tailwind v4 @theme inline; >= 4.5:1 AA contrast in light & dark modes.
+ */
+:root {
+  color-scheme: light;
+  --vtx-bg: #f1f4f8;
+  --vtx-rail: #e7ecf2;
+  --vtx-surface: #ffffff;
+  --vtx-surface-elevated: #f8fafc;
+  --vtx-surface-inset: #f4f6f9;
+  --vtx-border: #d5dde7;
+  --vtx-border-strong: #9fb0c4;
+  --vtx-ink: #0f172a;
+  --vtx-ink-muted: #334155;
+  --vtx-ink-subtle: #475569;
+  --vtx-accent: #065f46;
+  --vtx-accent-hover: #044e3a;
+  --vtx-accent-ink: #ffffff;
+  --vtx-accent-text: #064e3b;
+  --vtx-accent-soft: #e6f6ef;
+  --vtx-accent-border: #9bdcc2;
+  --vtx-success-text: #065f46;
+  --vtx-success-soft: #e6f6ef;
+  --vtx-success-border: #6ee7b7;
+  --vtx-info-text: #0369a1;
+  --vtx-info-soft: #e0f2fe;
+  --vtx-info-border: #7dd3fc;
+  --vtx-warn-text: #92400e;
+  --vtx-warn-soft: #fef3c7;
+  --vtx-warn-border: #fcd34d;
+  --vtx-danger: #be123c;
+  --vtx-danger-hover: #9f1239;
+  --vtx-danger-text: #9f1239;
+  --vtx-danger-soft: #ffe4e6;
+  --vtx-danger-border: #fda4af;
+  --vtx-sev-critical-text: #9f1239;
+  --vtx-sev-critical-soft: #ffe4e6;
+  --vtx-sev-critical-border: #fda4af;
+  --vtx-sev-critical-solid: #e11d48;
+  --vtx-sev-high-text: #9a3412;
+  --vtx-sev-high-soft: #ffedd5;
+  --vtx-sev-high-border: #fdba74;
+  --vtx-sev-high-solid: #ea580c;
+  --vtx-sev-medium-text: #92400e;
+  --vtx-sev-medium-soft: #fef3c7;
+  --vtx-sev-medium-border: #fcd34d;
+  --vtx-sev-medium-solid: #d97706;
+  --vtx-sev-low-text: #0369a1;
+  --vtx-sev-low-soft: #e0f2fe;
+  --vtx-sev-low-border: #7dd3fc;
+  --vtx-sev-low-solid: #0284c7;
+  --vtx-sev-info-text: #3730a3;
+  --vtx-sev-info-soft: #e0e7ff;
+  --vtx-sev-info-border: #a5b4fc;
+  --vtx-sev-info-solid: #4f46e5;
+  --vtx-scrim: rgba(15, 23, 42, 0.68);
+  --vtx-focus: #0284c7;
+  --vtx-shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --vtx-shadow-popover: 0 10px 28px rgba(15, 23, 42, 0.14);
+}
+
+.dark {
+  color-scheme: dark;
+  --vtx-bg: #090c10;
+  --vtx-rail: #0d1117;
+  --vtx-surface: #121720;
+  --vtx-surface-elevated: #181f2b;
+  --vtx-surface-inset: #0b0e14;
+  --vtx-border: #212938;
+  --vtx-border-strong: #364359;
+  --vtx-ink: #f1f5f9;
+  --vtx-ink-muted: #b8c4d4;
+  --vtx-ink-subtle: #8f9eb3;
+  --vtx-accent: #10e8a5;
+  --vtx-accent-hover: #3af2b9;
+  --vtx-accent-ink: #04130e;
+  --vtx-accent-text: #34f5b8;
+  --vtx-accent-soft: rgba(16, 232, 165, 0.09);
+  --vtx-accent-border: rgba(16, 232, 165, 0.28);
+  --vtx-success-text: #34f5b8;
+  --vtx-success-soft: rgba(16, 232, 165, 0.1);
+  --vtx-success-border: rgba(16, 232, 165, 0.34);
+  --vtx-info-text: #7dd3fc;
+  --vtx-info-soft: rgba(56, 189, 248, 0.1);
+  --vtx-info-border: rgba(56, 189, 248, 0.3);
+  --vtx-warn-text: #fcd34d;
+  --vtx-warn-soft: rgba(245, 158, 11, 0.12);
+  --vtx-warn-border: rgba(245, 158, 11, 0.34);
+  --vtx-danger: #e11d48;
+  --vtx-danger-hover: #f43f5e;
+  --vtx-danger-text: #fda4af;
+  --vtx-danger-soft: rgba(244, 63, 94, 0.12);
+  --vtx-danger-border: rgba(244, 63, 94, 0.34);
+  --vtx-sev-critical-text: #fda4af;
+  --vtx-sev-critical-soft: rgba(244, 63, 94, 0.14);
+  --vtx-sev-critical-border: rgba(244, 63, 94, 0.38);
+  --vtx-sev-critical-solid: #f43f5e;
+  --vtx-sev-high-text: #fdba74;
+  --vtx-sev-high-soft: rgba(249, 115, 22, 0.14);
+  --vtx-sev-high-border: rgba(249, 115, 22, 0.36);
+  --vtx-sev-high-solid: #fb923c;
+  --vtx-sev-medium-text: #fcd34d;
+  --vtx-sev-medium-soft: rgba(245, 158, 11, 0.13);
+  --vtx-sev-medium-border: rgba(245, 158, 11, 0.34);
+  --vtx-sev-medium-solid: #fbbf24;
+  --vtx-sev-low-text: #7dd3fc;
+  --vtx-sev-low-soft: rgba(56, 189, 248, 0.12);
+  --vtx-sev-low-border: rgba(56, 189, 248, 0.32);
+  --vtx-sev-low-solid: #38bdf8;
+  --vtx-sev-info-text: #c7d2fe;
+  --vtx-sev-info-soft: rgba(129, 140, 248, 0.15);
+  --vtx-sev-info-border: rgba(129, 140, 248, 0.36);
+  --vtx-sev-info-solid: #818cf8;
+  --vtx-scrim: rgba(4, 6, 10, 0.78);
+  --vtx-focus: #10e8a5;
+  --vtx-shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.02) inset;
+  --vtx-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+@theme inline {
+  --color-canvas: var(--vtx-bg);
+  --color-rail: var(--vtx-rail);
+  --color-surface: var(--vtx-surface);
+  --color-surface-elevated: var(--vtx-surface-elevated);
+  --color-surface-inset: var(--vtx-surface-inset);
+  --color-edge: var(--vtx-border);
+  --color-edge-strong: var(--vtx-border-strong);
+  --color-ink: var(--vtx-ink);
+  --color-ink-muted: var(--vtx-ink-muted);
+  --color-ink-subtle: var(--vtx-ink-subtle);
+  --color-accent: var(--vtx-accent);
+  --color-accent-hover: var(--vtx-accent-hover);
+  --color-accent-ink: var(--vtx-accent-ink);
+  --color-accent-text: var(--vtx-accent-text);
+  --color-accent-soft: var(--vtx-accent-soft);
+  --color-accent-border: var(--vtx-accent-border);
+  --color-success-text: var(--vtx-success-text);
+  --color-success-soft: var(--vtx-success-soft);
+  --color-success-border: var(--vtx-success-border);
+  --color-info-text: var(--vtx-info-text);
+  --color-info-soft: var(--vtx-info-soft);
+  --color-info-border: var(--vtx-info-border);
+  --color-warn-text: var(--vtx-warn-text);
+  --color-warn-soft: var(--vtx-warn-soft);
+  --color-warn-border: var(--vtx-warn-border);
+  --color-danger: var(--vtx-danger);
+  --color-danger-hover: var(--vtx-danger-hover);
+  --color-danger-text: var(--vtx-danger-text);
+  --color-danger-soft: var(--vtx-danger-soft);
+  --color-danger-border: var(--vtx-danger-border);
+  --color-sev-critical-text: var(--vtx-sev-critical-text);
+  --color-sev-critical-soft: var(--vtx-sev-critical-soft);
+  --color-sev-critical-border: var(--vtx-sev-critical-border);
+  --color-sev-critical-solid: var(--vtx-sev-critical-solid);
+  --color-sev-high-text: var(--vtx-sev-high-text);
+  --color-sev-high-soft: var(--vtx-sev-high-soft);
+  --color-sev-high-border: var(--vtx-sev-high-border);
+  --color-sev-high-solid: var(--vtx-sev-high-solid);
+  --color-sev-medium-text: var(--vtx-sev-medium-text);
+  --color-sev-medium-soft: var(--vtx-sev-medium-soft);
+  --color-sev-medium-border: var(--vtx-sev-medium-border);
+  --color-sev-medium-solid: var(--vtx-sev-medium-solid);
+  --color-sev-low-text: var(--vtx-sev-low-text);
+  --color-sev-low-soft: var(--vtx-sev-low-soft);
+  --color-sev-low-border: var(--vtx-sev-low-border);
+  --color-sev-low-solid: var(--vtx-sev-low-solid);
+  --color-sev-info-text: var(--vtx-sev-info-text);
+  --color-sev-info-soft: var(--vtx-sev-info-soft);
+  --color-sev-info-border: var(--vtx-sev-info-border);
+  --color-sev-info-solid: var(--vtx-sev-info-solid);
+  --color-scrim: var(--vtx-scrim);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body {
+  background-color: var(--vtx-bg);
+  color: var(--vtx-ink);
+  font-family:
+    "SF Pro Text",
+    "SF Pro Display",
+    "Lato",
+    "Cantarell",
+    sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family:
+    "SF Pro Display",
+    "SF Pro Text",
+    "Lato",
+    "Cantarell",
+    sans-serif;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.font-mono-tech {
+  font-family:
+    "JetBrains Mono",
+    "Fira Code",
+    ui-monospace,
+    SFMono-Regular,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.vtx-panel {
+  background-color: var(--vtx-surface);
+  border: 1px solid var(--vtx-border);
+  box-shadow: var(--vtx-shadow-panel);
+}
+
+.vtx-popover {
+  background-color: var(--vtx-surface-elevated);
+  border: 1px solid var(--vtx-border-strong);
+  box-shadow: var(--vtx-shadow-popover);
+}
+
+/* Accessible keyboard focus indicator (WCAG 2.1 AA) */
+*:focus-visible {
+  outline: 2px solid var(--vtx-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

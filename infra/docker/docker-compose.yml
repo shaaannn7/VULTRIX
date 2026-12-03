@@ -1,0 +1,190 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vultrix}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-change_me_pg_admin_dev_only}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init-roles.sql:/docker-entrypoint-initdb.d/01-init-roles.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${POSTGRES_DB:-vultrix}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-6381}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  s3:
+    image: rustfs/rustfs:latest
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-change_me_minio_dev_only}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_VOLUMES: "/data"
+    volumes:
+      - s3_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "9000"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: ../../backend
+      dockerfile: ../infra/docker/api.Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: ../../.env.example
+        required: true
+      - path: ../../.env
+        required: false
+    environment:
+      DATABASE_MIGRATOR_URL: ${DATABASE_MIGRATOR_URL:-postgresql+psycopg://vultrix_migrator:change_me_migrator_dev_only@postgres:5432/vultrix}
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+
+  s3-init:
+    build:
+      context: ../../backend
+      dockerfile: ../infra/docker/api.Dockerfile
+    depends_on:
+      s3:
+        condition: service_healthy
+    env_file:
+      - path: ../../.env.example
+        required: true
+      - path: ../../.env
+        required: false
+    environment:
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://s3:9000}
+    command:
+      - python3
+      - -c
+      - |
+        import os, boto3
+        from botocore.exceptions import ClientError
+        c = boto3.client(
+            "s3",
+            endpoint_url=os.environ.get("S3_ENDPOINT_URL", "http://s3:9000"),
+            aws_access_key_id=os.environ.get("S3_ACCESS_KEY", "minioadmin"),
+            aws_secret_access_key=os.environ.get("S3_SECRET_KEY", "change_me_minio_dev_only"),
+            region_name=os.environ.get("S3_REGION", "us-east-1"),
+        )
+        b = os.environ.get("S3_BUCKET", "vultrix-artifacts")
+        try:
+            c.head_bucket(Bucket=b)
+        except ClientError:
+            c.create_bucket(Bucket=b)
+        print("S3 bucket ready:", b)
+    restart: "no"
+
+  api:
+    build:
+      context: ../../backend
+      dockerfile: ../infra/docker/api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      s3-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    env_file:
+      - path: ../../.env.example
+        required: true
+      - path: ../../.env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://vultrix_app:change_me_app_dev_only@postgres:5432/vultrix}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://s3:9000}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: ../../backend
+      dockerfile: ../infra/docker/worker.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    env_file:
+      - path: ../../.env.example
+        required: true
+      - path: ../../.env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://vultrix_app:change_me_app_dev_only@postgres:5432/vultrix}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://s3:9000}
+
+  scheduler:
+    build:
+      context: ../../backend
+      dockerfile: ../infra/docker/worker.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    env_file:
+      - path: ../../.env.example
+        required: true
+      - path: ../../.env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://vultrix_app:change_me_app_dev_only@postgres:5432/vultrix}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    command: ["python3", "-m", "vultrix.workers.scheduler"]
+
+  frontend:
+    build:
+      context: ../../frontend
+      dockerfile: ../infra/docker/frontend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+
+volumes:
+  postgres_data:
+  redis_data:
+  s3_data:

@@ -1,0 +1,71 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/ci-backend.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/ci-backend.yml"]
+
+jobs:
+  lint-type-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+          POSTGRES_DB: vultrix_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --all-extras --frozen || uv sync --all-extras
+      - name: Ruff lint & format check
+        run: |
+          uv run ruff check src tests alembic
+          uv run ruff format --check src tests alembic
+      - name: Mypy strict typecheck
+        run: uv run mypy src
+      - name: Enforce module boundaries (import-linter)
+        run: uv run lint-imports
+      - name: Provision dual DB roles (migrator + NOBYPASSRLS app)
+        env:
+          PGPASSWORD: postgres_ci_password
+        run: |
+          psql -h 127.0.0.1 -U postgres -d vultrix_test -f ../infra/docker/postgres/init-roles.sql
+      - name: Verify reversible Alembic migrations
+        env:
+          DATABASE_MIGRATOR_URL: postgresql+psycopg://vultrix_migrator:vultrix_migrator_ci@127.0.0.1:5432/vultrix_test
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+      - name: Run unit, integration, and cross-tenant security tests
+        env:
+          DATABASE_URL: postgresql+asyncpg://vultrix_app:vultrix_app_ci@127.0.0.1:5432/vultrix_test
+          DATABASE_MIGRATOR_URL: postgresql+psycopg://vultrix_migrator:vultrix_migrator_ci@127.0.0.1:5432/vultrix_test
+          REDIS_URL: redis://127.0.0.1:6379/0
+          KMS_MASTER_KEY_B64: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+        run: uv run pytest --cov=vultrix --cov-report=term-missing --cov-fail-under=80
