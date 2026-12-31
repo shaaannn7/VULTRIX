@@ -91,6 +91,7 @@ test("audited kill-switch pause banner, command palette, governance health, memb
   expect(govDarkA11y.violations).toEqual([]);
 
   await page.getByRole("button", { name: /Switch to light mode/i }).click();
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
   const govLightA11y = await new AxeBuilder({ page }).analyze();
   expect(govLightA11y.violations).toEqual([]);
 
