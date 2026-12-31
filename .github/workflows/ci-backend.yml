@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: uv sync --all-extras --frozen || uv sync --all-extras
+        run: uv sync --all-extras --frozen
       - name: Ruff lint & format check
         run: |
           uv run ruff check src tests alembic
@@ -57,15 +57,16 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d vultrix_test -f ../infra/docker/postgres/init-roles.sql
       - name: Verify reversible Alembic migrations
         env:
-          DATABASE_MIGRATOR_URL: postgresql+psycopg://vultrix_migrator:vultrix_migrator_ci@127.0.0.1:5432/vultrix_test
+          # Ephemeral CI-only container credentials matching infra/docker/postgres/init-roles.sql
+          DATABASE_MIGRATOR_URL: postgresql+psycopg://vultrix_migrator:change_me_migrator_dev_only@127.0.0.1:5432/vultrix_test
         run: |
           uv run alembic upgrade head
           uv run alembic downgrade base
           uv run alembic upgrade head
       - name: Run unit, integration, and cross-tenant security tests
         env:
-          DATABASE_URL: postgresql+asyncpg://vultrix_app:vultrix_app_ci@127.0.0.1:5432/vultrix_test
-          DATABASE_MIGRATOR_URL: postgresql+psycopg://vultrix_migrator:vultrix_migrator_ci@127.0.0.1:5432/vultrix_test
+          DATABASE_URL: postgresql+asyncpg://vultrix_app:change_me_app_dev_only@127.0.0.1:5432/vultrix_test
+          DATABASE_MIGRATOR_URL: postgresql+psycopg://vultrix_migrator:change_me_migrator_dev_only@127.0.0.1:5432/vultrix_test
           REDIS_URL: redis://127.0.0.1:6379/0
           KMS_MASTER_KEY_B64: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
         run: uv run pytest --cov=vultrix --cov-report=term-missing --cov-fail-under=80

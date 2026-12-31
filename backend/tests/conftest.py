@@ -69,7 +69,9 @@ def pg_cluster() -> Iterator[dict[str, str]]:
         yield {
             "migrator_url": env_migrator,
             "app_url": env_app,
-            "admin_dsn": env_migrator,
+            "app_sync_url": env_app.replace("+asyncpg", "").replace("+psycopg", ""),
+            "migrator_sync_url": env_migrator.replace("+psycopg", ""),
+            "admin_dsn": env_migrator.replace("+psycopg", ""),
         }
         return
 
